@@ -175,6 +175,14 @@
             margin-bottom: 10px;
         }
         
+        .custom-text-section {
+            margin-top: 15px;
+            padding: 10px;
+            background-color: #f0f0f0;
+            border-radius: 5px;
+            display: none;
+        }
+        
         /* Print styles for plain text PDF */
         @media print {
             body * {
@@ -318,6 +326,19 @@
             
             <div class="form-section">
                 <h2>आपसे निवेदन</h2>
+                
+                <div class="form-group">
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="includeStandardText" checked>
+                        <label for="includeStandardText">मानक पाठ शामिल करें: "महोदय, उपरोक्त घटना/अपराध से हमारे पूरे इलाके में डर और असुरक्षा का माहौल बना हुआ है। स्थानीय निवासी, विशेषकर बुजुर्ग, महिलाएं और बच्चे, अपनी सुरक्षा को लेकर अत्यंत चिंतित हैं।"</label>
+                    </div>
+                </div>
+                
+                <div class="form-group" id="customTextSection">
+                    <label for="customRequestText">अपना कस्टम पाठ जोड़ें (वैकल्पिक)</label>
+                    <textarea id="customRequestText" placeholder="यहाँ अपना कस्टम पाठ टाइप करें..."></textarea>
+                </div>
+                
                 <p>कृपया नीचे दिए गए विकल्पों में से अपने अनुरोध चुनें:</p>
                 
                 <div class="request-options">
@@ -377,6 +398,12 @@
             document.getElementById('previewSection').style.display = 'none';
         });
         
+        // Toggle custom text section based on standard text checkbox
+        document.getElementById('includeStandardText').addEventListener('change', function() {
+            document.getElementById('customTextSection').style.display = 
+                this.checked ? 'block' : 'block'; // Always show custom text option
+        });
+        
         function generatePreview() {
             // Get form values
             const name = document.getElementById('complainantName').value;
@@ -405,6 +432,10 @@
             const request2 = document.getElementById('request2').checked;
             const request3 = document.getElementById('request3').checked;
             
+            // Get standard text option
+            const includeStandardText = document.getElementById('includeStandardText').checked;
+            const customRequestText = document.getElementById('customRequestText').value;
+            
             // Generate evidence text
             let evidenceText = '';
             if (evidenceCCTV) evidenceText += 'सीसीटीवी फुटेज उपलब्ध है। ';
@@ -420,6 +451,18 @@
                 if (request2) requestsHTML += '<li>हमारे इलाके में <strong>पुलिस की गश्त (Patrolling)</strong> बढ़ाई जाए।</li>';
                 if (request3) requestsHTML += '<li>हम नागरिकों को सुरक्षा और न्याय प्रदान करने की कृपा करें।</li>';
                 requestsHTML += '</ol>';
+            }
+            
+            // Generate standard text if selected
+            let standardTextHTML = '';
+            if (includeStandardText) {
+                standardTextHTML = '<p>महोदय, उपरोक्त घटना/अपराध से हमारे पूरे इलाके में <strong>डर और असुरक्षा का माहौल</strong> बना हुआ है। स्थानीय निवासी, विशेषकर बुजुर्ग, महिलाएं और बच्चे, अपनी सुरक्षा को लेकर अत्यंत चिंतित हैं।</p>';
+            }
+            
+            // Generate custom text if provided
+            let customTextHTML = '';
+            if (customRequestText) {
+                customTextHTML = '<p>' + customRequestText + '</p>';
             }
             
             // Create preview content
@@ -458,7 +501,8 @@
                 ${evidenceText || 'कोई सबूत उपलब्ध नहीं है।'}</p>
                 
                 <p><strong>3. आपसे निवेदन:</strong></p>
-                <p>महोदय, उपरोक्त घटना/अपराध से हमारे पूरे इलाके में <strong>डर और असुरक्षा का माहौल</strong> बना हुआ है। स्थानीय निवासी, विशेषकर बुजुर्ग, महिलाएं और बच्चे, अपनी सुरक्षा को लेकर अत्यंत चिंतित हैं।</p>
+                ${standardTextHTML}
+                ${customTextHTML}
                 
                 <p>अतः मेरा आपसे विनम्र निवेदन है कि इस मामले की तुरंत जांच करवाकर:</p>
                 ${requestsHTML}
