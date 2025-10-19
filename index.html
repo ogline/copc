@@ -167,22 +167,45 @@
             text-align: right;
         }
         
+        .request-options {
+            margin: 15px 0;
+        }
+        
+        .request-option {
+            margin-bottom: 10px;
+        }
+        
+        /* Print styles for plain text PDF */
         @media print {
             body * {
                 visibility: hidden;
+                background: white !important;
+                color: black !important;
             }
             .preview-section, .preview-section * {
                 visibility: visible;
+                background: white !important;
+                color: black !important;
+                border: none !important;
+                box-shadow: none !important;
             }
             .preview-section {
                 position: absolute;
                 left: 0;
                 top: 0;
                 width: 100%;
-                box-shadow: none;
+                padding: 0;
+                margin: 0;
             }
-            .button-group {
+            .button-group, .form-section, header, .preview-header {
                 display: none;
+            }
+            .preview-content {
+                font-size: 14px;
+                line-height: 1.5;
+            }
+            .preview-content p, .preview-content ul, .preview-content ol {
+                margin-bottom: 10px;
             }
         }
     </style>
@@ -293,6 +316,26 @@
                 </div>
             </div>
             
+            <div class="form-section">
+                <h2>आपसे निवेदन</h2>
+                <p>कृपया नीचे दिए गए विकल्पों में से अपने अनुरोध चुनें:</p>
+                
+                <div class="request-options">
+                    <div class="request-option">
+                        <input type="checkbox" id="request1" checked>
+                        <label for="request1">दोषियों के खिलाफ उचित कानूनी कार्रवाई की जाए।</label>
+                    </div>
+                    <div class="request-option">
+                        <input type="checkbox" id="request2" checked>
+                        <label for="request2">हमारे इलाके में पुलिस की गश्त (Patrolling) बढ़ाई जाए।</label>
+                    </div>
+                    <div class="request-option">
+                        <input type="checkbox" id="request3" checked>
+                        <label for="request3">हम नागरिकों को सुरक्षा और न्याय प्रदान करने की कृपा करें।</label>
+                    </div>
+                </div>
+            </div>
+            
             <div class="button-group">
                 <button type="button" id="generateBtn">शिकायत पत्र बनाएं</button>
                 <button type="button" id="printBtn">प्रिंट करें / PDF</button>
@@ -357,12 +400,27 @@
             const evidenceOther = document.getElementById('evidenceOther').checked;
             const witnessDetails = document.getElementById('witnessDetails').value;
             
+            // Get selected requests
+            const request1 = document.getElementById('request1').checked;
+            const request2 = document.getElementById('request2').checked;
+            const request3 = document.getElementById('request3').checked;
+            
             // Generate evidence text
             let evidenceText = '';
             if (evidenceCCTV) evidenceText += 'सीसीटीवी फुटेज उपलब्ध है। ';
             if (evidenceWitness) evidenceText += 'गवाह मौजूद हैं। ';
             if (evidenceOther) evidenceText += 'अन्य सबूत उपलब्ध हैं। ';
             if (witnessDetails) evidenceText += 'गवाहों/सबूत का विवरण: ' + witnessDetails;
+            
+            // Generate requests text
+            let requestsHTML = '';
+            if (request1 || request2 || request3) {
+                requestsHTML = '<ol>';
+                if (request1) requestsHTML += '<li>दोषियों के खिलाफ उचित कानूनी कार्रवाई की जाए।</li>';
+                if (request2) requestsHTML += '<li>हमारे इलाके में <strong>पुलिस की गश्त (Patrolling)</strong> बढ़ाई जाए।</li>';
+                if (request3) requestsHTML += '<li>हम नागरिकों को सुरक्षा और न्याय प्रदान करने की कृपा करें।</li>';
+                requestsHTML += '</ol>';
+            }
             
             // Create preview content
             const previewHTML = `
@@ -371,7 +429,7 @@
                 <p>सेवा में,<br>
                 <strong>थाना प्रभारी महोदय,</strong><br>
                 <strong>पुलिस थाना: खुल्दाबाद</strong><br>
-                <strong>प्रयागराज, उत्तर प्रदेश</strong></p>
+                <strong>प्रयागराज, उत्तर प्रदेश - 211003</strong></p>
                 
                 <p>महोदय,</p>
                 
@@ -403,11 +461,7 @@
                 <p>महोदय, उपरोक्त घटना/अपराध से हमारे पूरे इलाके में <strong>डर और असुरक्षा का माहौल</strong> बना हुआ है। स्थानीय निवासी, विशेषकर बुजुर्ग, महिलाएं और बच्चे, अपनी सुरक्षा को लेकर अत्यंत चिंतित हैं।</p>
                 
                 <p>अतः मेरा आपसे विनम्र निवेदन है कि इस मामले की तुरंत जांच करवाकर:</p>
-                <ol>
-                    <li>दोषियों के खिलाफ उचित कानूनी कार्रवाई की जाए।</li>
-                    <li>हमारे इलाके में <strong>पुलिस की गश्त (Patrolling)</strong> बढ़ाई जाए।</li>
-                    <li>हम नागरिकों को सुरक्षा और न्याय प्रदान करने की कृपा करें।</li>
-                </ol>
+                ${requestsHTML}
                 
                 <p>आशा है, आप इस गंभीर मामले में शीघ्र हस्तक्षेप करेंगे।</p>
                 
@@ -441,7 +495,7 @@
             const month = now.getMonth() + 1;
             const year = now.getFullYear();
             return `${day}/${month}/${year}`;
-               }
+        }
     </script>
 </body>
 </html>
